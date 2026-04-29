@@ -10,10 +10,13 @@ const Products = () => {
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
   const searchParam = queryParams.get('search') || '';
-  const categoryParam = queryParams.get('category') || 'All';
+  const categoryParam = queryParams.get('category') || 'Semua';
 
   const [filter, setFilter] = useState(categoryParam);
-  const [priceRange, setPriceRange] = useState(5000000);
+  const [priceRange, setPriceRange] = useState(10000000);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setFilter(categoryParam);
@@ -21,13 +24,6 @@ const Products = () => {
 
   useEffect(() => {
     AOS.init({ duration: 1000, once: true });
-  }, []);
-
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
     fetchData();
   }, []);
 
@@ -56,18 +52,23 @@ const Products = () => {
     <div className="user-products">
       <UserNavbar />
       
-      <div className="container section" style={{paddingTop: '8rem'}}>
-        <div className="products-layout">
+      <div className="container" style={{ paddingTop: '10rem', paddingBottom: '6rem' }}>
+        <div className="products-page-layout">
           {/* Sidebar Filter */}
-          <aside className="filter-sidebar">
-            <div className="filter-group">
-              <h3>Kategori</h3>
-              <ul>
-                <li className={filter === 'Semua' ? 'active' : ''} onClick={() => setFilter('Semua')}>Semua</li>
+          <aside className="filter-sidebar glass" data-aos="fade-right">
+            <div className="filter-section">
+              <h3 className="filter-title">Kategori</h3>
+              <ul className="filter-list">
+                <li 
+                  className={`filter-item ${filter === 'Semua' ? 'active' : ''}`} 
+                  onClick={() => setFilter('Semua')}
+                >
+                  Semua Koleksi
+                </li>
                 {categories.map(cat => (
                   <li 
                     key={cat.id} 
-                    className={filter === cat.name ? 'active' : ''}
+                    className={`filter-item ${filter === cat.name ? 'active' : ''}`}
                     onClick={() => setFilter(cat.name)}
                   >
                     {cat.name}
@@ -76,32 +77,66 @@ const Products = () => {
               </ul>
             </div>
 
-            <div className="filter-group">
-              <h3>Harga Maksimum</h3>
-              <input 
-                type="range" 
-                min="0" 
-                max="5000000" 
-                step="100000" 
-                value={priceRange}
-                onChange={(e) => setPriceRange(parseInt(e.target.value))}
-              />
-              <p>IDR {priceRange.toLocaleString('id-ID')}</p>
+            <div className="filter-section">
+              <h3 className="filter-title">Harga Maksimum</h3>
+              <div className="price-filter">
+                <input 
+                  type="range" 
+                  min="0" 
+                  max="10000000" 
+                  step="500000" 
+                  className="range-input"
+                  value={priceRange}
+                  onChange={(e) => setPriceRange(parseInt(e.target.value))}
+                />
+                <div className="price-display">
+                  <span>IDR 0</span>
+                  <span className="current-price">IDR {priceRange.toLocaleString('id-ID')}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div className="filter-promo glass">
+              <h4>Premium Membership</h4>
+              <p>Dapatkan akses eksklusif ke koleksi terbaru kami.</p>
+              <button className="btn-primary" style={{ width: '100%', padding: '0.75rem' }}>Join Now</button>
             </div>
           </aside>
 
           {/* Main Content */}
-          <main className="products-main">
-            <div className="products-header">
-              <h2>Semua Produk</h2>
-              <p>Menampilkan {filteredProducts.length} produk</p>
-            </div>
+          <main className="products-main" data-aos="fade-up">
+            <header className="products-header">
+              <div className="header-info">
+                <h1 className="header-title">{filter === 'Semua' ? 'Semua Koleksi' : filter}</h1>
+                <p className="header-count">Menampilkan {filteredProducts.length} produk pilihan</p>
+              </div>
+              <div className="header-actions">
+                <select className="sort-select glass">
+                  <option>Terbaru</option>
+                  <option>Harga Terendah</option>
+                  <option>Harga Tertinggi</option>
+                </select>
+              </div>
+            </header>
             
-            <div className="product-grid">
-              {filteredProducts.map(product => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            {loading ? (
+              <div className="loading-grid">
+                {[1,2,3,4,5,6].map(i => <div key={i} className="skeleton-card"></div>)}
+              </div>
+            ) : filteredProducts.length > 0 ? (
+              <div className="product-grid">
+                {filteredProducts.map(product => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            ) : (
+              <div className="empty-state glass">
+                <div className="empty-icon">🔍</div>
+                <h3>Tidak ada produk ditemukan</h3>
+                <p>Coba ubah filter atau kata kunci pencarian Anda.</p>
+                <button className="btn-outline" onClick={() => {setFilter('Semua'); setPriceRange(10000000);}}>Reset Filter</button>
+              </div>
+            )}
           </main>
         </div>
       </div>

@@ -29,7 +29,11 @@ const Login = () => {
       }
     } catch (error) {
       console.error('Login error:', error);
-      showToast(error.response?.data?.error || 'Email atau password salah', 'error');
+      if (!error.response) {
+        showToast('Server tidak merespons. Pastikan backend sudah berjalan.', 'error');
+      } else {
+        showToast(error.response.data.error || 'Email atau password salah', 'error');
+      }
     }
   };
 

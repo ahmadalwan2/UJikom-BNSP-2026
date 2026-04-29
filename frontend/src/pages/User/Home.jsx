@@ -40,96 +40,45 @@ const Home = () => {
     <div className="user-home">
       <UserNavbar />
       
-      {/* Promo Banner */}
-      <section className="promo-banner section" style={{paddingTop: '8rem'}}>
+      {/* Hero Section */}
+      <section className="hero-section section" style={{ paddingTop: '10rem' }}>
         <div className="container">
-          <div className="banner-card" style={{ 
-            background: 'var(--secondary)', 
-            minHeight: '400px', 
-            padding: '3rem 4rem',
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'center',
-            borderRadius: 'var(--radius-lg)',
-            overflow: 'hidden'
-          }}>
-            <div className="banner-content" style={{ position: 'relative', zIndex: 10, maxWidth: '500px' }}>
-              <span className="banner-tag" style={{ border: '1px solid rgba(255,255,255,0.15)', padding: '0.4rem 1rem', borderRadius: '100px', fontSize: '0.75rem', fontWeight: '600', color: 'rgba(255,255,255,0.7)', letterSpacing: '2px', display: 'inline-block', marginBottom: '1.5rem' }}>
-                LUXURY ESSENTIALS
-              </span>
-              <h1 className="banner-title" style={{ fontSize: '3.5rem', fontWeight: '600', marginBottom: '1.5rem', lineHeight: '1.1', color: 'white', letterSpacing: '-0.03em' }}>
-                Curating <br />the <span style={{ color: 'var(--primary)' }}>Future.</span>
+          <div className="banner-card hero-banner glass-dark" data-aos="zoom-in">
+            <div className="banner-content">
+              <span className="banner-tag">LIMITED COLLECTION</span>
+              <h1 className="banner-title">
+                Elegance in <br />Every <span className="text-gradient">Detail.</span>
               </h1>
-              <p className="banner-desc" style={{ fontSize: '1.05rem', color: 'rgba(255,255,255,0.5)', marginBottom: '2.5rem', lineHeight: '1.6' }}>
-                Discover the next generation of premium essentials. 
-                Exclusive spring collection now available.
+              <p className="banner-desc">
+                Experience the pinnacle of luxury with our curated selection of 
+                premium essentials designed for the modern lifestyle.
               </p>
-              <button className="btn-primary">Shop Now</button>
+              <div className="banner-actions">
+                <button className="btn-primary" onClick={() => navigate('/products')}>
+                  Jelajahi Koleksi
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </button>
+              </div>
             </div>
             
-            {/* Improved Background logic to avoid gaps */}
-            <div className="banner-bg" style={{ 
-              position: 'absolute', 
-              top: 0, 
-              right: 0, 
-              left: 0, 
-              bottom: 0, 
-              zIndex: 1 
-            }}>
-              <div style={{
-                position: 'absolute',
-                top: 0,
-                right: 0,
-                width: '60%',
-                height: '100%',
-                backgroundImage: 'url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000&auto=format")',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center'
-              }}></div>
-              <div style={{ 
-                position: 'absolute', 
-                top: -1, 
-                left: -1, 
-                right: -1, 
-                bottom: -1, 
-                background: 'linear-gradient(90deg, var(--secondary) 0%, var(--secondary) 35%, transparent 70%)',
-                zIndex: 2
-              }}></div>
+            <div className="banner-visual">
+              <div className="visual-image" style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&auto=format")' }}></div>
+              <div className="visual-overlay"></div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Categories */}
-      <section className="categories section" style={{padding: '4rem 0'}}>
+      {/* Categories Bar */}
+      <section className="categories-bar section" style={{ padding: '2rem 0' }}>
         <div className="container">
-          <div className="category-grid" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-            {categories.slice(0, 5).map((cat, i) => (
+          <div className="category-scroll" data-aos="fade-up">
+            <div className="category-pill active" onClick={() => navigate('/products')}>Semua</div>
+            {categories.map((cat, i) => (
               <div 
                 key={i} 
-                className="category-item" 
+                className="category-pill" 
                 onClick={() => navigate(`/products?category=${cat.name}`)}
-                style={{ 
-                  padding: '0.6rem 1.5rem', 
-                  cursor: 'pointer', 
-                  borderRadius: '100px', 
-                  border: '1px solid var(--border)', 
-                  fontSize: '0.9rem', 
-                  fontWeight: '600',
-                  color: 'var(--text-light)',
-                  transition: 'var(--transition)',
-                  background: 'white'
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--primary)';
-                  e.currentTarget.style.color = 'var(--primary)';
-                  e.currentTarget.style.background = 'var(--primary-soft)';
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--border)';
-                  e.currentTarget.style.color = 'var(--text-light)';
-                  e.currentTarget.style.background = 'white';
-                }}
               >
                 {cat.name}
               </div>
@@ -138,32 +87,46 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Popular Products */}
-      <section className="popular-products section">
+      {/* Trending Section */}
+      <section className="trending-section section">
         <div className="container">
-          <div className="section-head">
-            <h2 className="section-title" style={{ fontSize: '2rem' }}>Trending Collections</h2>
-            <p style={{ color: 'var(--text-light)' }}>The most wanted premium pieces this week.</p>
+          <div className="section-head" data-aos="fade-up">
+            <span className="subtitle">TERLARIS</span>
+            <h2 className="section-title">Trending Collections</h2>
+            <p>Produk pilihan yang paling banyak dicari minggu ini.</p>
           </div>
-          <div className="product-grid">
-            {popularProducts.map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          
+          {loading ? (
+            <div className="loading-grid">
+              {[1,2,3,4].map(i => <div key={i} className="skeleton-card"></div>)}
+            </div>
+          ) : (
+            <div className="product-grid">
+              {popularProducts.map(product => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Latest Products */}
-      <section className="latest-products section">
+      {/* New Arrivals Section */}
+      <section className="arrivals-section section" style={{ background: 'var(--bg-white)' }}>
         <div className="container">
-          <div className="section-head">
-            <h2 className="section-title" style={{ fontSize: '2rem' }}>Latest Arrival</h2>
-            <p style={{ color: 'var(--text-light)' }}>Fresh picks just landed in our curated vault.</p>
+          <div className="section-head" data-aos="fade-up">
+            <span className="subtitle">TERBARU</span>
+            <h2 className="section-title">New Arrivals</h2>
+            <p>Koleksi terbaru yang baru saja mendarat di butik kami.</p>
           </div>
+          
           <div className="product-grid">
             {latestProducts.map(product => (
               <ProductCard key={product.id} product={product} />
             ))}
+          </div>
+          
+          <div style={{ textAlign: 'center', marginTop: '4rem' }}>
+            <button className="btn-outline" onClick={() => navigate('/products')}>Lihat Semua Produk</button>
           </div>
         </div>
       </section>

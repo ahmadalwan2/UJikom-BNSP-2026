@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import UserNavbar from '../../components/UserNavbar';
 import Footer from '../../components/Footer';
 import axiosInstance from '../../utils/axiosInstance';
+import AOS from 'aos';
 
 const Orders = () => {
+  const navigate = useNavigate();
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    AOS.init({ duration: 1000, once: true });
     fetchUserOrders();
   }, []);
 
@@ -27,110 +31,106 @@ const Orders = () => {
   };
 
   return (
-    <div className="orders-page" style={{ background: 'var(--bg-light)', minHeight: '100vh' }}>
+    <div className="orders-page">
       <UserNavbar />
       
       {/* Receipt Modal Overlay */}
       {selectedOrder && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(10px)' }} onClick={() => setSelectedOrder(null)}>
-          <div style={{ background: 'white', width: '420px', borderRadius: 'var(--radius-lg)', overflow: 'hidden', boxShadow: 'var(--shadow-lg)', position: 'relative', border: '1px solid var(--border)' }} onClick={e => e.stopPropagation()}>
-            <div style={{ padding: '3rem', position: 'relative' }}>
-              <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: '800', color: 'var(--primary)', letterSpacing: '3px', marginBottom: '1rem', textTransform: 'uppercase' }}>Lumira Official Receipt</div>
-                <h2 style={{ fontSize: '1.75rem', fontWeight: '600', color: 'var(--text-dark)', marginBottom: '0.5rem', letterSpacing: '-1px' }}>Transaction Details</h2>
-                <p style={{ color: 'var(--text-light)', fontSize: '0.85rem', fontWeight: '500' }}>Thank you for your premium selection.</p>
-              </div>
+        <div className="modal-overlay" onClick={() => setSelectedOrder(null)}>
+          <div className="receipt-modal glass" data-aos="zoom-in" onClick={e => e.stopPropagation()}>
+            <div className="receipt-content">
+              <header className="receipt-header">
+                <div className="receipt-logo">Lumira <span>Official Receipt</span></div>
+                <h2>Rincian Transaksi</h2>
+                <p>Terima kasih atas pembelian premium Anda.</p>
+              </header>
 
-              <div style={{ borderTop: '1.5px dashed var(--border)', borderBottom: '1.5px dashed var(--border)', padding: '2rem 0', marginBottom: '2.5rem' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                  {selectedOrder.OrderDetails?.map((item, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <div style={{ maxWidth: '240px' }}>
-                        <div style={{ fontWeight: '600', color: 'var(--text-dark)', fontSize: '0.9rem' }}>{item.Product?.name}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginTop: '4px', fontWeight: '500' }}>Quantity: {item.quantity}</div>
-                      </div>
-                      <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--text-dark)' }}>IDR {(item.quantity * (item.Product?.price || 0)).toLocaleString('id-ID')}</div>
+              <div className="receipt-items-list">
+                {selectedOrder.OrderDetails?.map((item, i) => (
+                  <div key={i} className="receipt-item">
+                    <div className="item-meta">
+                      <span className="item-title">{item.Product?.name}</span>
+                      <span className="item-qty">Kuantitas: {item.quantity}</span>
                     </div>
-                  ))}
-                </div>
+                    <span className="item-price">IDR {(item.quantity * (item.Product?.price || 0)).toLocaleString('id-ID')}</span>
+                  </div>
+                ))}
               </div>
 
-              <div style={{ marginBottom: '2.5rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-                   <span style={{ color: 'var(--text-light)', fontSize: '0.85rem', fontWeight: '500' }}>Transaction ID</span>
-                   <span style={{ fontWeight: '700', fontSize: '0.85rem', color: 'var(--text-dark)' }}>#ORD-{selectedOrder.id}</span>
+              <div className="receipt-summary">
+                <div className="summary-line">
+                   <span>ID Transaksi</span>
+                   <span>#ORD-{selectedOrder.id}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-                   <span style={{ color: 'var(--text-light)', fontSize: '0.85rem', fontWeight: '500' }}>Date & Time</span>
-                   <span style={{ fontWeight: '700', fontSize: '0.85rem', color: 'var(--text-dark)' }}>
+                <div className="summary-line">
+                   <span>Tanggal & Waktu</span>
+                   <span>
                      {new Date(selectedOrder.orderDate || selectedOrder.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
                    </span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2.5rem', alignItems: 'flex-end' }}>
-                   <span style={{ color: 'var(--text-dark)', fontWeight: '800', fontSize: '0.9rem', textTransform: 'uppercase' }}>Amount Paid</span>
-                   <span style={{ fontWeight: '700', fontSize: '1.5rem', color: 'var(--primary)', letterSpacing: '-1px' }}>IDR {selectedOrder.totalAmount.toLocaleString('id-ID')}</span>
+                <div className="summary-total-line">
+                   <span className="label">TOTAL BAYAR</span>
+                   <span className="value">IDR {selectedOrder.totalAmount.toLocaleString('id-ID')}</span>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', opacity: 0.5, paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
+              <footer className="receipt-footer">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                <span style={{ fontSize: '0.65rem', fontWeight: '800', letterSpacing: '1px', textTransform: 'uppercase' }}>Verified Transaction</span>
-              </div>
+                <span>Verified Transaction</span>
+              </footer>
             </div>
             
-            <button onClick={() => setSelectedOrder(null)} style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'var(--bg-light)', border: '1px solid var(--border)', width: '28px', height: '28px', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-light)', fontSize: '0.8rem' }}>✕</button>
+            <button className="modal-close-btn" onClick={() => setSelectedOrder(null)}>✕</button>
           </div>
         </div>
       )}
       
-      <div className="container" style={{paddingTop: '10rem', paddingBottom: '6rem'}}>
-        <header style={{ textAlign: 'center', marginBottom: '5rem' }}>
-          <h1 style={{ fontSize: '3rem', fontWeight: '600', color: 'var(--text-dark)', marginBottom: '1rem', letterSpacing: '-0.04em' }}>Riwayat Pembelian</h1>
-          <p style={{ color: 'var(--text-light)', fontSize: '1.1rem' }}>Mengkurasi koleksi esensial gaya hidup premium Anda.</p>
+      <div className="container" style={{ paddingTop: '10rem', paddingBottom: '6rem' }}>
+        <header className="section-head" data-aos="fade-up">
+          <span className="subtitle">MY JOURNEY</span>
+          <h1 className="section-title">Riwayat Pembelian</h1>
+          <p>Daftar koleksi eksklusif yang telah menjadi bagian dari gaya hidup Anda.</p>
         </header>
 
-        <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <div className="orders-history-list" data-aos="fade-up">
           {loading ? (
-             <p style={{ textAlign: 'center', color: '#64748B', padding: '4rem' }}>Memuat riwayat pesanan...</p>
+             <div className="loading-state">
+               <div className="spinner"></div>
+               <p>Memuat riwayat pesanan...</p>
+             </div>
           ) : orders.map((order, index) => (
-            <div key={index} style={{ background: 'white', padding: '2rem 2.5rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', transition: 'var(--transition)' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.75rem' }}>
-                  <span style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-dark)' }}>#ORD-{order.id}</span>
-                  <span style={{ 
-                    padding: '0.4rem 0.85rem', 
-                    borderRadius: '8px', 
-                    fontSize: '0.7rem', 
-                    fontWeight: '700',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px',
-                    background: (order.status === 'selesai' || order.status === 'success') ? 'var(--primary-soft)' : '#FFF7ED',
-                    color: (order.status === 'selesai' || order.status === 'success') ? 'var(--primary)' : '#EA580C',
-                    border: '1px solid var(--border)'
-                  }}>
+            <div key={index} className="order-card-premium glass">
+              <div className="order-main-info">
+                <div className="order-id-section">
+                  <span className="order-id">#ORD-{order.id}</span>
+                  <span className={`status-pill ${order.status === 'selesai' ? 'success' : 'pending'}`}>
                     {order.status || 'Pending'}
                   </span>
                 </div>
-                <p style={{ margin: 0, color: 'var(--text-light)', fontSize: '0.85rem', fontWeight: '500' }}>
-                  Terarsip pada {new Date(order.orderDate || order.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
+                <p className="order-date">
+                  Dipesan pada {new Date(order.orderDate || order.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
                 </p>
               </div>
               
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-dark)', marginBottom: '1rem' }}>IDR {order.totalAmount.toLocaleString('id-ID')}</div>
+              <div className="order-actions-section">
+                <div className="order-amount">IDR {order.totalAmount.toLocaleString('id-ID')}</div>
                 <button 
-                  className="btn-outline" 
+                  className="btn-outline view-receipt-btn" 
                   onClick={() => setSelectedOrder(order)}
                 >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                   Lihat Kuitansi
                 </button>
               </div>
             </div>
           ))}
+
           {!loading && orders.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '4rem', background: 'white', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)' }}>
-               <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📦</div>
-               <p style={{ color: 'var(--text-light)', fontWeight: '500' }}>Anda belum memiliki riwayat pembelian.</p>
+            <div className="empty-orders-state glass" data-aos="zoom-in">
+               <div className="empty-icon">📦</div>
+               <h2>Belum ada pesanan</h2>
+               <p>Mulailah mengisi hari-hari Anda dengan koleksi premium terbaik kami.</p>
+               <button className="btn-primary" onClick={() => navigate('/products')}>Lihat Produk</button>
             </div>
           )}
         </div>
