@@ -4,7 +4,6 @@ import UserNavbar from '../../components/UserNavbar';
 import Footer from '../../components/Footer';
 import { showToast, showSuccess } from '../../utils/swal';
 import axiosInstance from '../../utils/axiosInstance';
-import AOS from 'aos';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -15,7 +14,6 @@ const ProductDetail = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    AOS.init({ duration: 1000, once: true });
     fetchProduct();
   }, [id]);
 
@@ -43,13 +41,11 @@ const ProductDetail = () => {
         name: product.name,
         price: product.price,
         image: product.image,
-        quantity: quantity,
-        Category: product.Category
+        quantity: quantity
       });
     }
     
     localStorage.setItem('cart', JSON.stringify(cart));
-    window.dispatchEvent(new Event('cartUpdated'));
     showSuccess('Berhasil', `${product.name} telah ditambahkan ke keranjang.`);
   };
 
@@ -58,96 +54,81 @@ const ProductDetail = () => {
     navigate('/checkout');
   };
 
-  if (loading) {
-    return (
-      <div className="product-detail-page">
-        <UserNavbar />
-        <div className="container" style={{ paddingTop: '15rem' }}>
-          <div className="skeleton-detail"></div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!product) {
-    return (
-      <div className="product-detail-page">
-        <UserNavbar />
-        <div className="container" style={{ paddingTop: '15rem', textAlign: 'center' }}>
-          <h2>Produk tidak ditemukan</h2>
-          <button className="btn-primary" onClick={() => navigate('/products')}>Kembali ke Produk</button>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <div style={{ padding: '20rem 0', textAlign: 'center' }}>Analyzing item...</div>;
+  if (!product) return <div style={{ padding: '20rem 0', textAlign: 'center' }}>Product not found.</div>;
 
   return (
-    <div className="product-detail-page">
+    <div className="product-detail-page" style={{ background: '#FFFFFF', minHeight: '100vh' }}>
       <UserNavbar />
       
-      <div className="container" style={{ paddingTop: '12rem', paddingBottom: '8rem' }}>
-        <div className="product-detail-layout" data-aos="fade-up">
+      <div className="container" style={{paddingTop: '12rem', paddingBottom: '8rem'}}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(0, 0.8fr)', gap: '6rem', alignItems: 'start' }}>
           {/* Visual Gallery */}
-          <div className="product-visuals">
-            <div className="main-image-frame glass">
-              <img src={product.image} alt={product.name} />
+          <div>
+            <div style={{ background: 'var(--bg-light)', borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid var(--border)' }}>
+              <img src={product.image} alt={product.name} style={{ width: '100%', display: 'block', transition: 'var(--transition)' }} />
             </div>
-            <div className="thumbnail-grid">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginTop: '1rem' }}>
               {[1, 2, 3, 4].map(i => (
-                <div key={i} className="thumbnail-item glass">
-                  <img src={product.image} alt="Thumbnail" />
+                <div key={i} style={{ aspectRatio: '1', background: 'var(--bg-light)', borderRadius: '12px', border: '1px solid var(--border)', overflow: 'hidden', cursor: 'pointer' }}>
+                  <img src={product.image} alt="Thumbnail" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.5 }} />
                 </div>
               ))}
             </div>
           </div>
           
-          {/* Product Information */}
-          <div className="product-info-panel">
-            <header className="product-header">
-              <span className="product-label">{product.Category?.name || 'Essential'} COLLECTION</span>
-              <h1 className="product-name">{product.name}</h1>
-              <div className="product-price-tag">
+          {/* Product Data */}
+          <div>
+            <div style={{ marginBottom: '3.5rem' }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--primary)', letterSpacing: '2px', textTransform: 'uppercase', display: 'block', marginBottom: '1.5rem' }}>
+                {product.Category?.name || product.category} COLLECTION
+              </span>
+              <h1 style={{ fontSize: '3rem', fontWeight: '600', color: 'var(--text-dark)', marginBottom: '1rem', letterSpacing: '-0.04em', lineHeight: '1.1' }}>
+                {product.name}
+              </h1>
+              <div style={{ fontSize: '1.75rem', fontWeight: '600', color: 'var(--primary)' }}>
                 IDR {product.price.toLocaleString('id-ID')}
               </div>
-            </header>
+            </div>
             
-            <section className="product-narrative">
-              <h3>The Narrative</h3>
-              <p>{product.description}</p>
-            </section>
+            <div style={{ marginBottom: '4rem', borderTop: '1px solid var(--border)', paddingTop: '2.5rem' }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: '700', marginBottom: '1rem', color: 'var(--text-dark)' }}>The Narrative</h3>
+              <p style={{ fontSize: '1rem', color: 'var(--text-light)', lineHeight: '1.8' }}>
+                {product.description}
+              </p>
+            </div>
             
-            <section className="product-actions-group">
-              <div className="quantity-selector-premium">
-                <span className="label">Quantity</span>
-                <div className="quantity-controls glass">
-                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))} disabled={quantity <= 1}>—</button>
-                  <span className="count">{quantity}</span>
-                  <button onClick={() => setQuantity(Math.min(product.stock, quantity + 1))} disabled={quantity >= product.stock}>+</button>
+            <div style={{ marginBottom: '4rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', marginBottom: '2.5rem' }}>
+                <span style={{ fontSize: '0.9rem', fontWeight: '700', color: 'var(--text-dark)' }}>Quantity</span>
+                <div style={{ display: 'flex', alignItems: 'center', background: 'var(--bg-light)', borderRadius: '12px', padding: '0.25rem', border: '1px solid var(--border)' }}>
+                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))} style={{ width: '40px', height: '40px', borderRadius: '10px', border: 'none', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--shadow-sm)' }}>—</button>
+                  <span style={{ width: '50px', textAlign: 'center', fontWeight: '700', fontSize: '1rem' }}>{quantity}</span>
+                  <button onClick={() => setQuantity(Math.min(product.stock, quantity + 1))} style={{ width: '40px', height: '40px', borderRadius: '10px', border: 'none', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: 'var(--shadow-sm)' }}>+</button>
                 </div>
-                <span className="stock-info">{product.stock} units available</span>
+                <span style={{ fontSize: '0.85rem', color: 'var(--text-light)', fontWeight: '500' }}>{product.stock} units available</span>
               </div>
               
-              <div className="cta-group">
-                <button onClick={handleAddToCart} className="btn-primary flex-btn">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+              <div style={{ display: 'flex', gap: '1.5rem' }}>
+                <button onClick={handleAddToCart} className="btn-primary" style={{ flex: 1 }}>
                   Add to Cart
                 </button>
-                <button onClick={handleBuyNow} className="btn-outline flex-btn">
+                <button onClick={handleBuyNow} className="btn-outline" style={{ flex: 1 }}>
                   Buy Now
                 </button>
               </div>
-            </section>
+            </div>
 
-            <footer className="product-features-grid">
-              <div className="feature-item">
-                <div className="feature-label">FREE SHIPPING</div>
-                <p>On all orders over 5M</p>
+            <div style={{ display: 'flex', gap: '3rem', borderTop: '1px solid var(--border)', paddingTop: '2.5rem' }}>
+              <div>
+                <div style={{ fontWeight: '700', fontSize: '0.75rem', letterSpacing: '1px', color: 'var(--text-light)', marginBottom: '0.5rem' }}>FREE SHIPPING</div>
+                <p style={{ fontSize: '0.85rem', color: '#111', margin: 0 }}>On all orders over 5M</p>
               </div>
-              <div className="feature-item">
-                <div className="feature-label">AUTHENTIC GUARANTEE</div>
-                <p>Verified premium source</p>
+              <div>
+                <div style={{ fontWeight: '700', fontSize: '0.75rem', letterSpacing: '1px', color: 'var(--text-light)', marginBottom: '0.5rem' }}>AUTHENTIC GUARANTEE</div>
+                <p style={{ fontSize: '0.85rem', color: '#111', margin: 0 }}>Verified premium source</p>
               </div>
-            </footer>
+            </div>
           </div>
         </div>
       </div>
