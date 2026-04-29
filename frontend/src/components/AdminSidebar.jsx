@@ -62,8 +62,8 @@ const AdminSidebar = () => {
   return (
     <aside className="admin-sidebar">
       <div className="sidebar-header">
-        <Link to="/admin" className="logo-link">
-          <img src="/logo-lumira.svg" alt="Lumira Logo" className="admin-logo" />
+        <Link to="/admin" className="logo-link" style={{ display: 'flex', alignItems: 'center' }}>
+          <img src="/logo-lumira.svg" alt="Lumira Logo" className="admin-logo" style={{ height: '28px', width: 'auto' }} />
         </Link>
         <span className="admin-badge">Admin Panel</span>
       </div>
