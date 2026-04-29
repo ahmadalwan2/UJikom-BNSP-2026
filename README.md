@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Lumira E-Commerce 💎
 **Editorial Luxury & Minimalist Shopping Experience**
 
@@ -120,3 +121,7 @@ npm run dev
 
 ---
 *Dikembangkan oleh Lumira Dev Team. Proyek ini ditujukan untuk tujuan edukasi dan sertifikasi.*
+=======
+# UJikom-BNSP-2026
+Projek UJikom BNSP Bertema E-commerce
+>>>>>>> 1153a1cb52be9164935748e47b35fb54cb5c41ab
