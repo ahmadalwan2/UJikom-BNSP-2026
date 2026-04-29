@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import UserNavbar from '../../components/UserNavbar';
 import Footer from '../../components/Footer';
 import ProductCard from '../../components/ProductCard';
@@ -40,112 +40,114 @@ const Home = () => {
     <div className="user-home">
       <UserNavbar />
       
-      {/* Promo Banner */}
-      <section className="promo-banner section" style={{paddingTop: '8rem'}}>
+      {/* Minimalist Hero Section */}
+      <section className="promo-banner" style={{ paddingTop: '10rem', paddingBottom: '6rem' }}>
         <div className="container">
-          <div className="banner-card" style={{ 
-            background: 'var(--secondary)', 
-            minHeight: '400px', 
-            padding: '3rem 4rem',
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'center',
-            borderRadius: 'var(--radius-lg)',
-            overflow: 'hidden'
-          }}>
-            <div className="banner-content" style={{ position: 'relative', zIndex: 10, maxWidth: '500px' }}>
-              <span className="banner-tag" style={{ border: '1px solid rgba(255,255,255,0.15)', padding: '0.4rem 1rem', borderRadius: '100px', fontSize: '0.75rem', fontWeight: '600', color: 'rgba(255,255,255,0.7)', letterSpacing: '2px', display: 'inline-block', marginBottom: '1.5rem' }}>
-                LUXURY ESSENTIALS
-              </span>
-              <h1 className="banner-title" style={{ fontSize: '3.5rem', fontWeight: '600', marginBottom: '1.5rem', lineHeight: '1.1', color: 'white', letterSpacing: '-0.03em' }}>
-                Curating <br />the <span style={{ color: 'var(--primary)' }}>Future.</span>
+          <div className="hero-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
+            <div data-aos="fade-right">
+              <span style={{ 
+                fontSize: '0.75rem', 
+                fontWeight: '700', 
+                color: 'var(--primary)', 
+                letterSpacing: '3px', 
+                textTransform: 'uppercase',
+                display: 'block',
+                marginBottom: '1.5rem'
+              }}>EST. 2026 — PREMIUM CURATION</span>
+              
+              <h1 style={{ 
+                fontSize: '4.5rem', 
+                lineHeight: '1.05', 
+                marginBottom: '2rem',
+                color: 'var(--text-dark)'
+              }}>
+                Elegance in <br />
+                <span style={{ color: 'var(--primary)' }}>Simplicity.</span>
               </h1>
-              <p className="banner-desc" style={{ fontSize: '1.05rem', color: 'rgba(255,255,255,0.5)', marginBottom: '2.5rem', lineHeight: '1.6' }}>
-                Discover the next generation of premium essentials. 
-                Exclusive spring collection now available.
+              
+              <p style={{ 
+                fontSize: '1.15rem', 
+                color: 'var(--text-light)', 
+                maxWidth: '480px',
+                lineHeight: '1.8',
+                marginBottom: '3rem'
+              }}>
+                Discover our curated collection of high-fidelity essentials designed for the modern minimalist. 
               </p>
-              <button className="btn-primary">Shop Now</button>
+              
+              <div style={{ display: 'flex', gap: '1.25rem' }}>
+                <button onClick={() => navigate('/products')} className="btn-primary" style={{ padding: '1rem 2.5rem', borderRadius: '14px' }}>
+                  Explore Collection
+                </button>
+                <button onClick={() => document.getElementById('featured').scrollIntoView()} className="btn-outline" style={{ padding: '1rem 2.5rem', borderRadius: '14px' }}>
+                  View Popular
+                </button>
+              </div>
             </div>
-            
-            {/* Improved Background logic to avoid gaps */}
-            <div className="banner-bg" style={{ 
-              position: 'absolute', 
-              top: 0, 
-              right: 0, 
-              left: 0, 
-              bottom: 0, 
-              zIndex: 1 
-            }}>
-              <div style={{
-                position: 'absolute',
-                top: 0,
-                right: 0,
-                width: '60%',
-                height: '100%',
-                backgroundImage: 'url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000&auto=format")',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center'
-              }}></div>
+
+            <div data-aos="fade-left" style={{ position: 'relative' }}>
+              <div style={{ 
+                background: '#F1F5F9', 
+                borderRadius: '40px', 
+                overflow: 'hidden',
+                aspectRatio: '0.9',
+                position: 'relative',
+                zIndex: 2,
+                boxShadow: '0 40px 80px -20px rgba(0,0,0,0.1)'
+              }}>
+                <img 
+                  src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000&auto=format" 
+                  alt="Hero Product" 
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                />
+              </div>
+              {/* Decorative Elements */}
               <div style={{ 
                 position: 'absolute', 
-                top: -1, 
-                left: -1, 
-                right: -1, 
-                bottom: -1, 
-                background: 'linear-gradient(90deg, var(--secondary) 0%, var(--secondary) 35%, transparent 70%)',
-                zIndex: 2
+                top: '20px', 
+                right: '-20px', 
+                width: '100%', 
+                height: '100%', 
+                background: 'var(--primary-soft)', 
+                borderRadius: '40px', 
+                zIndex: 1,
+                transform: 'rotate(2deg)' 
               }}></div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Categories */}
-      <section className="categories section" style={{padding: '4rem 0'}}>
-        <div className="container">
-          <div className="category-grid" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-            {categories.slice(0, 5).map((cat, i) => (
-              <div 
-                key={i} 
-                className="category-item" 
-                onClick={() => navigate(`/products?category=${cat.name}`)}
-                style={{ 
-                  padding: '0.6rem 1.5rem', 
-                  cursor: 'pointer', 
-                  borderRadius: '100px', 
-                  border: '1px solid var(--border)', 
-                  fontSize: '0.9rem', 
-                  fontWeight: '600',
-                  color: 'var(--text-light)',
-                  transition: 'var(--transition)',
-                  background: 'white'
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--primary)';
-                  e.currentTarget.style.color = 'var(--primary)';
-                  e.currentTarget.style.background = 'var(--primary-soft)';
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--border)';
-                  e.currentTarget.style.color = 'var(--text-light)';
-                  e.currentTarget.style.background = 'white';
-                }}
-              >
-                {cat.name}
-              </div>
-            ))}
-          </div>
+      {/* Categories Bar */}
+      <section style={{ borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)', padding: '2rem 0', background: 'white' }}>
+        <div className="container" style={{ display: 'flex', justifyContent: 'center', gap: '4rem', opacity: 0.5 }}>
+          {categories.slice(0, 5).map(cat => (
+            <div key={cat.id} style={{ fontWeight: '600', fontSize: '0.8rem', letterSpacing: '2px', textTransform: 'uppercase' }}>
+              {cat.name}
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Popular Products */}
-      <section className="popular-products section">
+      {/* Featured Section */}
+      <section id="featured" className="section" style={{ padding: '8rem 0' }}>
         <div className="container">
-          <div className="section-head">
-            <h2 className="section-title" style={{ fontSize: '2rem' }}>Trending Collections</h2>
-            <p style={{ color: 'var(--text-light)' }}>The most wanted premium pieces this week.</p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '4rem' }} data-aos="fade-up">
+            <div>
+              <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>Curated Selections</h2>
+              <p style={{ maxWidth: '400px' }}>Our most sought-after pieces, handpicked for exceptional quality and timeless design.</p>
+            </div>
+            <Link to="/products" style={{ fontWeight: '700', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              View All Products
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </Link>
           </div>
-          <div className="product-grid">
+
+          <div className="product-grid" style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(4, 1fr)',
+            gap: '2.5rem'
+          }}>
             {popularProducts.map(product => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -154,13 +156,17 @@ const Home = () => {
       </section>
 
       {/* Latest Products */}
-      <section className="latest-products section">
+      <section className="latest-products section" style={{ paddingBottom: '10rem', background: 'var(--bg-light)' }}>
         <div className="container">
-          <div className="section-head">
-            <h2 className="section-title" style={{ fontSize: '2rem' }}>Latest Arrival</h2>
-            <p style={{ color: 'var(--text-light)' }}>Fresh picks just landed in our curated vault.</p>
+          <div className="section-head" data-aos="fade-up" style={{ textAlign: 'center', marginBottom: '5rem' }}>
+            <h2 style={{ fontSize: '2.5rem', fontWeight: '500' }}>Freshly <span style={{ color: 'var(--primary)' }}>Arrived.</span></h2>
+            <p style={{ color: 'var(--text-light)', fontSize: '1.1rem' }}>The newest additions to our curated luxury vault.</p>
           </div>
-          <div className="product-grid">
+          <div className="product-grid" style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(4, 1fr)',
+            gap: '2.5rem'
+          }}>
             {latestProducts.map(product => (
               <ProductCard key={product.id} product={product} />
             ))}

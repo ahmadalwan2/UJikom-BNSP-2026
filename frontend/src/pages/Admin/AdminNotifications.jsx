@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import AdminSidebar from '../../components/AdminSidebar';
 import { Link } from 'react-router-dom';
 import { showToast } from '../../utils/swal';
+import axiosInstance from '../../utils/axiosInstance';
+import AdminHeader from '../../components/AdminHeader';
 
 const AdminNotifications = () => {
+  const [searchTerm, setSearchTerm] = useState('');
   const [notifications, setNotifications] = useState([
     { id: 1, title: 'New Order Received', message: 'Order #ORD-001 has been placed by John Doe.', time: '2 mins ago', type: 'order', unread: true },
     { id: 2, title: 'Low Stock Alert', message: 'Inventory for "Premium Leather Watch" is below 5 units.', time: '1 hour ago', type: 'stock', unread: true },
@@ -25,24 +28,14 @@ const AdminNotifications = () => {
     <div className="admin-layout">
       <AdminSidebar />
       <main className="admin-main">
-        <div className="admin-topbar">
-          <div className="admin-search">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" placeholder="Search notifications..." />
-          </div>
-          <div style={{display: 'flex', alignItems: 'center', gap: '1rem'}}>
-             <Link to="/admin/profile" className="admin-avatar">AL</Link>
-          </div>
-        </div>
+        <AdminHeader 
+          searchTerm={searchTerm} 
+          setSearchTerm={setSearchTerm} 
+          title="Intelligence Center" 
+          subtitle="Stay updated with real-time operational activity across the Lumira ecosystem." 
+        />
 
-        <div className="admin-content">
-          <header className="admin-header">
-            <div>
-              <h1>Notifications Center</h1>
-              <p>Stay updated with the latest activity across Lumira.</p>
-            </div>
-            <button className="btn-primary" onClick={markAllRead}>Mark All as Read</button>
-          </header>
+        <div className="admin-content" style={{ padding: '2.5rem 3.5rem' }}>
 
           <div className="notification-list" style={{display: 'flex', flexDirection: 'column', gap: '1rem'}}>
             {notifications.map((n) => (

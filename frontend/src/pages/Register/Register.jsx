@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { showSuccess, showToast } from '../../utils/swal';
-import axiosInstance from '../../utils/axiosInstance';
+import { auth, db } from '../../firebase/config';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 
 const Register = () => {
   const navigate = useNavigate();
@@ -22,13 +24,30 @@ const Register = () => {
     setLoading(true);
     
     try {
-      await axiosInstance.post('/users', formData);
-      showSuccess('Pendaftaran Berhasil!', 'Akun Anda telah dibuat. Silakan masuk untuk mulai berbelanja.').then(() => {
+      // 1. Create user in Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
+      const user = userCredential.user;
+
+      // Cek apakah emailnya admin@gmail.com
+      const userRole = formData.email === 'admin@gmail.com' ? 'admin' : 'user';
+
+      // 2. Save additional info to Firestore
+      await setDoc(doc(db, "users", user.uid), {
+        name: formData.name,
+        email: formData.email,
+        role: userRole,
+        createdAt: new Date().toISOString()
+      });
+
+      showSuccess('Pendaftaran Berhasil!', `Akun ${userRole} Anda telah dibuat.`).then(() => {
         navigate('/login');
       });
     } catch (error) {
       console.error('Registration error:', error);
-      showToast(error.response?.data?.error || 'Terjadi kesalahan saat mendaftar.', 'error');
+      let errorMessage = 'Terjadi kesalahan saat mendaftar.';
+      if (error.code === 'auth/email-already-in-use') errorMessage = 'Email sudah terdaftar.';
+      if (error.code === 'auth/weak-password') errorMessage = 'Password terlalu lemah.';
+      showToast(errorMessage, 'error');
     } finally {
       setLoading(false);
     }

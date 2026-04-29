@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { showToast, showConfirm } from '../../utils/swal';
 import axiosInstance from '../../utils/axiosInstance';
 import Swal from 'sweetalert2';
+import AdminHeader from '../../components/AdminHeader';
 
 const AdminProducts = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -32,8 +33,8 @@ const AdminProducts = () => {
   };
 
   const filteredProducts = products.filter(p => 
-    p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    p.Category?.name.toLowerCase().includes(searchTerm.toLowerCase())
+    (p.name || '').toLowerCase().includes(searchTerm.toLowerCase()) || 
+    (p.Category?.name || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleDelete = async (id, name) => {
@@ -201,31 +202,36 @@ const AdminProducts = () => {
     <div className="admin-layout">
       <AdminSidebar />
       <main className="admin-main">
-        <div className="admin-header">
-          <div>
-            <h2 style={{ fontSize: '1.5rem', marginBottom: '0.25rem' }}>Inventory Engine</h2>
-            <p style={{ color: 'var(--text-light)' }}>Manage your premium product catalog and stock levels.</p>
-          </div>
+        <AdminHeader 
+          searchTerm={searchTerm} 
+          setSearchTerm={setSearchTerm} 
+          title="Inventory Engine" 
+          subtitle="Manage your premium product catalog and stock levels with precision." 
+        />
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div className="search-bar" style={{ maxWidth: '300px' }}>
-              <input 
-                type="text" 
-                placeholder="Search products..." 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+        <div className="admin-content" style={{ padding: '2.5rem 3.5rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem' }}>
+            <div style={{ display: 'flex', gap: '1rem' }}>
+               <div style={{ padding: '0.75rem 1.25rem', background: 'white', borderRadius: '12px', border: '1px solid var(--border)', fontSize: '0.85rem', fontWeight: '600' }}>
+                  Total: <span style={{ color: 'var(--primary)' }}>{products.length} Items</span>
+               </div>
+               <div style={{ padding: '0.75rem 1.25rem', background: 'white', borderRadius: '12px', border: '1px solid var(--border)', fontSize: '0.85rem', fontWeight: '600' }}>
+                  Low Stock: <span style={{ color: '#EF4444' }}>{products.filter(p => p.stock < 10).length} Items</span>
+               </div>
             </div>
-            <Link to="/admin/profile" className="nav-icon" style={{ textDecoration: 'none' }}>AL</Link>
+            <button className="btn-primary" onClick={handleAddProduct} style={{ 
+              padding: '0.85rem 2rem', 
+              borderRadius: '14px', 
+              boxShadow: '0 10px 25px -5px rgba(255, 92, 0, 0.4)',
+              background: 'var(--primary-gradient)',
+              border: 'none'
+            }}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '0.5rem' }}><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Create Product
+            </button>
           </div>
-        </div>
 
-        <div className="admin-content" style={{ padding: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '2rem' }}>
-            <button className="btn-primary" onClick={handleAddProduct}>+ Create Product</button>
-          </div>
-
-          <div style={{ background: 'white', borderRadius: 'var(--radius-md)', border: '2px solid var(--border)', overflow: 'hidden' }}>
+          <div className="admin-table-container" style={{ border: '2px solid var(--border)', borderRadius: '24px', boxShadow: 'var(--shadow-lg)' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: 'var(--bg-light)', borderBottom: '1px solid var(--border)' }}>
@@ -243,7 +249,12 @@ const AdminProducts = () => {
                   <tr key={p.id} style={{ borderBottom: '1px solid var(--border)', transition: '0.2s' }} onMouseOver={(e) => e.currentTarget.style.background = 'var(--bg-light)'} onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}>
                     <td style={{ padding: '1.25rem 2rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                        <img src={p.image} alt={p.name} style={{ width: '42px', height: '42px', borderRadius: '8px', objectFit: 'cover', border: '1px solid var(--border)' }} />
+                        <img 
+                          src={p.image || `https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=200&auto=format&fit=crop`} 
+                          alt={p.name} 
+                          style={{ width: '42px', height: '42px', borderRadius: '10px', objectFit: 'cover', border: '1px solid #E2E8F0', background: '#F8FAFC' }} 
+                          onError={(e) => { e.target.src = 'https://via.placeholder.com/150?text=Product'; }}
+                        />
                         <div>
                           <div style={{ fontWeight: '600', color: 'var(--text-dark)', fontSize: '0.9rem' }}>{p.name}</div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>ID: #{p.id}</div>

@@ -1682,7 +1682,7 @@ p {
 }
 
 .admin-sidebar {
-  width: 260px;
+  width: 280px;
   background: var(--white);
   border-right: 2px solid var(--border);
   display: flex;

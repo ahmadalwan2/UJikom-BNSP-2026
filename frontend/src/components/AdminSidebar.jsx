@@ -54,6 +54,7 @@ const AdminSidebar = () => {
   const handleLogout = () => {
     showConfirm('Logout Admin?', 'Selesaikan sesi manajemen Anda?').then((result) => {
       if (result.isConfirmed) {
+        localStorage.removeItem('user');
         navigate('/login');
       }
     });
@@ -63,7 +64,7 @@ const AdminSidebar = () => {
     <aside className="admin-sidebar">
       <div className="sidebar-header">
         <Link to="/admin" className="logo-link">
-          <img src="/logo-lumira.svg" alt="Lumira Logo" className="admin-logo" />
+          <img src="/logo-lumira.svg" alt="Lumira Logo" className="admin-logo" style={{ maxWidth: '120px', width: '100%', height: 'auto' }} />
         </Link>
         <span className="admin-badge">Admin Panel</span>
       </div>

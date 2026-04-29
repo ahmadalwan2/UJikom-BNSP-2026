@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { showToast, showSuccess } from '../../utils/swal';
-import axiosInstance from '../../utils/axiosInstance';
+import { auth, db } from '../../firebase/config';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -13,35 +15,47 @@ const Login = () => {
     const { email, password } = loginForm;
 
     try {
-      const response = await axiosInstance.post('/users/login', { email, password });
-      const { user } = response.data;
+      // 1. Sign in with Firebase Auth
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const userAuth = userCredential.user;
 
-      // Simpan data ke localStorage
-      localStorage.setItem('user', JSON.stringify(user));
-      
-      showSuccess('Login Berhasil', `Selamat datang kembali, ${user.name}!`);
-      
-      // Redirect berdasarkan role
-      if (user.role === 'admin') {
-        navigate('/admin');
+      // 2. Fetch user data from Firestore to get role
+      const docRef = doc(db, "users", userAuth.uid);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const userData = docSnap.data();
+        const userSession = {
+          uid: userAuth.uid,
+          email: userAuth.email,
+          ...userData
+        };
+
+        // Simpan data ke localStorage untuk kompabilitas sisa aplikasi
+        localStorage.setItem('user', JSON.stringify(userSession));
+        
+        showSuccess('Login Berhasil', `Selamat datang kembali, ${userData.name}!`);
+        
+        // Redirect berdasarkan role
+        if (userData.role === 'admin') {
+          navigate('/admin');
+        } else {
+          navigate('/home');
+        }
       } else {
-        navigate('/home');
+        // Fallback jika data di firestore tidak ada (misal user lama)
+        showToast('Data user tidak ditemukan di database.', 'error');
       }
     } catch (error) {
       console.error('Login error:', error);
-      showToast(error.response?.data?.error || 'Email atau password salah', 'error');
+      let errorMessage = 'Email atau password salah';
+      if (error.code === 'auth/user-not-found') errorMessage = 'Email tidak terdaftar.';
+      if (error.code === 'auth/wrong-password') errorMessage = 'Password salah.';
+      showToast(errorMessage, 'error');
     }
   };
 
-  const quickFillAdmin = () => {
-    setLoginForm({ email: 'admin@gmail.com', password: 'admin' });
-    showToast('Kredensial Admin diisi otomatis', 'info');
-  };
 
-  const quickFillUser = () => {
-    setLoginForm({ email: 'user@gmail.com', password: 'user' });
-    showToast('Kredensial User diisi otomatis', 'info');
-  };
 
   return (
     <div className="auth-page" style={{ background: 'var(--bg-light)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -90,21 +104,6 @@ const Login = () => {
           </div>
           <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.85rem', borderRadius: '12px' }}>Masuk Sekarang</button>
         </form>
-
-        <div style={{ marginTop: '2rem', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-           <button 
-             onClick={quickFillAdmin} 
-             style={{ background: 'var(--bg-light)', border: '1px solid var(--border)', padding: '8px 16px', borderRadius: '8px', color: 'var(--text-light)', fontSize: '0.75rem', cursor: 'pointer', fontWeight: '600' }}
-           >
-             Akses Akun Demo Admin
-           </button>
-           <button 
-             onClick={quickFillUser} 
-             style={{ background: 'white', border: '1px solid var(--border)', padding: '8px 16px', borderRadius: '8px', color: 'var(--text-light)', fontSize: '0.75rem', cursor: 'pointer', fontWeight: '600' }}
-           >
-             Akses Akun Demo User
-           </button>
-        </div>
 
         <div style={{ marginTop: '2.5rem', textAlign: 'center', color: 'var(--text-light)', fontSize: '0.85rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
           Belum punya akun? <Link to="/register" style={{ fontWeight: '700', color: 'var(--primary)', textDecoration: 'none' }}>Daftar Akun</Link>

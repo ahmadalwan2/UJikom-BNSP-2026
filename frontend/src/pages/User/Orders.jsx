@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import UserNavbar from '../../components/UserNavbar';
 import Footer from '../../components/Footer';
 import axiosInstance from '../../utils/axiosInstance';
 
 const Orders = () => {
+  const navigate = useNavigate();
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -83,54 +85,77 @@ const Orders = () => {
         </div>
       )}
       
-      <div className="container" style={{paddingTop: '10rem', paddingBottom: '6rem'}}>
-        <header style={{ textAlign: 'center', marginBottom: '5rem' }}>
-          <h1 style={{ fontSize: '3rem', fontWeight: '600', color: 'var(--text-dark)', marginBottom: '1rem', letterSpacing: '-0.04em' }}>Riwayat Pembelian</h1>
-          <p style={{ color: 'var(--text-light)', fontSize: '1.1rem' }}>Mengkurasi koleksi esensial gaya hidup premium Anda.</p>
+      <div className="container" style={{paddingTop: '10rem', paddingBottom: '8rem'}}>
+        <header style={{ marginBottom: '5rem' }}>
+          <h1 style={{ fontSize: '3rem', fontWeight: '500', color: 'var(--text-dark)', marginBottom: '1rem', letterSpacing: '-0.04em' }}>Acquisition History</h1>
+          <p style={{ color: 'var(--text-light)', fontSize: '1.1rem' }}>Reviewing your curated collection of premium essentials.</p>
         </header>
 
-        <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <div style={{ maxWidth: '850px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {loading ? (
-             <p style={{ textAlign: 'center', color: '#64748B', padding: '4rem' }}>Memuat riwayat pesanan...</p>
+             <p style={{ textAlign: 'center', color: '#64748B', padding: '4rem' }}>Loading purchase history...</p>
           ) : orders.map((order, index) => (
-            <div key={index} style={{ background: 'white', padding: '2rem 2.5rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', transition: 'var(--transition)' }}>
+            <div key={index} style={{ 
+              background: 'white', 
+              padding: '2rem 3rem', 
+              borderRadius: '24px', 
+              border: '1px solid var(--border)', 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center', 
+              transition: 'all 0.3s ease' 
+            }} onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--primary)'} onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--border)'}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.75rem' }}>
                   <span style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-dark)' }}>#ORD-{order.id}</span>
                   <span style={{ 
-                    padding: '0.4rem 0.85rem', 
+                    padding: '0.35rem 0.75rem', 
                     borderRadius: '8px', 
-                    fontSize: '0.7rem', 
-                    fontWeight: '700',
+                    fontSize: '0.65rem', 
+                    fontWeight: '800',
                     textTransform: 'uppercase',
-                    letterSpacing: '0.5px',
-                    background: (order.status === 'selesai' || order.status === 'success') ? 'var(--primary-soft)' : '#FFF7ED',
-                    color: (order.status === 'selesai' || order.status === 'success') ? 'var(--primary)' : '#EA580C',
-                    border: '1px solid var(--border)'
+                    letterSpacing: '1px',
+                    background: (order.status === 'selesai' || order.status === 'success' || order.status === 'settlement') ? 'rgba(34, 197, 94, 0.1)' : '#FFF7ED',
+                    color: (order.status === 'selesai' || order.status === 'success' || order.status === 'settlement') ? '#16a34a' : '#EA580C',
+                    border: '1px solid transparent'
                   }}>
-                    {order.status || 'Pending'}
+                    {order.status || 'Processing'}
                   </span>
                 </div>
                 <p style={{ margin: 0, color: 'var(--text-light)', fontSize: '0.85rem', fontWeight: '500' }}>
-                  Terarsip pada {new Date(order.orderDate || order.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
+                  Authenticated on {new Date(order.orderDate || order.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
                 </p>
               </div>
               
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-dark)', marginBottom: '1rem' }}>IDR {order.totalAmount.toLocaleString('id-ID')}</div>
+              <div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: '2.5rem' }}>
+                <div style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--text-dark)' }}>IDR {order.totalAmount.toLocaleString('id-ID')}</div>
                 <button 
-                  className="btn-outline" 
                   onClick={() => setSelectedOrder(order)}
+                  style={{ 
+                    background: 'var(--text-dark)', 
+                    color: 'white', 
+                    border: 'none', 
+                    padding: '0.75rem 1.5rem', 
+                    borderRadius: '12px', 
+                    fontSize: '0.85rem', 
+                    fontWeight: '600', 
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseOver={(e) => e.currentTarget.style.background = 'var(--primary)'}
+                  onMouseOut={(e) => e.currentTarget.style.background = 'var(--text-dark)'}
                 >
-                  Lihat Kuitansi
+                  View Receipt
                 </button>
               </div>
             </div>
           ))}
           {!loading && orders.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '4rem', background: 'white', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)' }}>
-               <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📦</div>
-               <p style={{ color: 'var(--text-light)', fontWeight: '500' }}>Anda belum memiliki riwayat pembelian.</p>
+            <div style={{ textAlign: 'center', padding: '10rem 0', background: 'white', borderRadius: '40px', border: '1px solid var(--border)' }}>
+               <div style={{ fontSize: '3rem', marginBottom: '2rem', opacity: 0.2 }}>📦</div>
+               <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>No Acquisitions Yet</h3>
+               <p style={{ color: 'var(--text-light)' }}>Your premium journey is just beginning.</p>
+               <button onClick={() => navigate('/products')} className="btn-primary" style={{ marginTop: '2.5rem', padding: '1rem 3rem', borderRadius: '14px' }}>Start Exploring</button>
             </div>
           )}
         </div>

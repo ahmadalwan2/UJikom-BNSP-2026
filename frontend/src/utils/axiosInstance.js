@@ -1,13 +1,15 @@
 import axios from 'axios';
 
 const axiosInstance = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json'
   }
 });
+
+console.log('API Engine Connected to:', axiosInstance.defaults.baseURL);
 
 // Add a request interceptor to include JWT token if available
 axiosInstance.interceptors.request.use(
